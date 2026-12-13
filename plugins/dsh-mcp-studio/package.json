@@ -24,7 +24,8 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "dsh": {
     "bundle": {
@@ -34,7 +35,6 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-settings"
       ]
@@ -48,8 +48,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-mcp-client": "^0.1.0-rc.6 || ^0.2.0-rc.0 || ^0.2.1-rc.0 || ^0.2.2-rc.0",
-    "@deepseek-ai/dsh-settings": "^0.1.0-rc.6 || ^0.2.0-rc.0 || ^0.2.1-rc.0 || ^0.2.2-rc.0"
+    "@deepseek-ai/dsh-mcp-client": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-settings": "^0.3.0-rc.1"
   },
   "devDependencies": {
     "@deepseek-ai/schemastery": "^3.18.1",

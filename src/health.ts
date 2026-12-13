@@ -65,7 +65,10 @@ export async function inspectHealth(ctx: unknown, root = locateRoot(), forceInte
       else {
         const services = ctx as {
           agentPresets?: { acquireScope(id: string): Promise<AsyncDisposable & { key: unknown }> }
-          subagents?: { list(): readonly string[] }
+          subagents?: {
+            list?(): readonly string[]
+            getProvider?(name: string): unknown
+          }
           skills?: {
             list(options: { scope: unknown }): Promise<readonly { name: string }[]>
             get(name: string, options: { scope: unknown }): Promise<{ description?: string; content?: string } | undefined>
@@ -79,8 +82,13 @@ export async function inspectHealth(ctx: unknown, root = locateRoot(), forceInte
         } else {
           const failures: string[] = []
           const unknown: string[] = []
-          const providers = subagents.list()
-          for (const provider of ['codex-redteam', 'claude-code']) {
+          // 0.2 exposed the provider names with list(); 0.3 removed that read and
+          // serves getProvider(name) instead. Probe by name when list is absent.
+          const requiredProviders = ['codex-redteam', 'claude-code']
+          const providers: readonly string[] = typeof subagents.list === 'function'
+            ? subagents.list()
+            : requiredProviders.filter(name => subagents.getProvider?.(name) !== undefined)
+          for (const provider of requiredProviders) {
             if (!providers.includes(provider)) failures.push(`缺少子智能体提供方 ${provider}`)
           }
           for (const mode of modes) {
@@ -125,6 +133,6 @@ export async function inspectHealth(ctx: unknown, root = locateRoot(), forceInte
         }
       }
     } else details.push('宿主运行状态不可读取。')
-  } catch { details.push('无法读取宿主运行状态。') }
+  } catch (error) { details.push(`无法读取宿主运行状态：${error instanceof Error ? error.message : String(error)}`) }
   return { hostVersion, bundleIntegrity, runtimeHealth, details }
 }

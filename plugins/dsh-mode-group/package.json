@@ -26,9 +26,11 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-ui-slots"
       ]
     }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
   }
 }

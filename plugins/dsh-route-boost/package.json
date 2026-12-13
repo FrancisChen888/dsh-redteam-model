@@ -18,7 +18,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-system-prompt": "*",
-    "@deepseek-ai/dsh-agent-presets": "*"
+    "@deepseek-ai/dsh-agent-preset-registry": "*"
   },
   "license": "MIT",
   "dsh": {
@@ -30,5 +30,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SeaOf0/dsh-redteam-model.git"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
   }
 }

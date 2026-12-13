@@ -10,7 +10,7 @@ function pick<T>(legacyName: string, modernName: string): T {
   return (table[legacyName] ?? table[modernName]) as T
 }
 
-export type IconComponent = (props: { size?: number; className?: string }) => JSX.Element | null
+export type IconComponent = (props: { size?: number; className?: string }) => import('react').ReactElement | null
 
 export const IconRefresh = pick<IconComponent>('IconRefreshOutline16', 'IconRefreshOutlineRegular')
 export const IconAgentPreset = pick<IconComponent>('IconAgentPresetOutline16', 'IconAgentPresetOutlineMedium')

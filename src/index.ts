@@ -104,14 +104,18 @@ export function apply(ctx: HostContext): void {
 
   const queue = new OperationQueue(path.join(profileWebDir(), '.dsh-redteam-model-operations.json'))
 
-  ctx.inject(['connection', 'agentPresets'], (web: Record<string, unknown>) => {
+  // Wait for every service the status/health surface reads. dsh 0.3 activates
+  // the provider fibers in a different order than 0.2, so reading these once
+  // through ctx.get() at the first inject callback can capture undefined and
+  // leave the health panel permanently "unreadable".
+  ctx.inject(['connection', 'agentPresets', 'subagents', 'skills', 'systemPrompt'], (web: Record<string, unknown>) => {
     const { connection } = web as { connection: HostConnectionHandle }
     registerModelRpc(connection, queue, {
       loader: (ctx as unknown as { loader?: unknown }).loader,
       agentPresets: web.agentPresets,
-      subagents: ctx.get?.('subagents'),
-      skills: ctx.get?.('skills'),
-      systemPrompt: ctx.get?.('systemPrompt'),
+      subagents: web.subagents,
+      skills: web.skills,
+      systemPrompt: web.systemPrompt,
     })
   })
 

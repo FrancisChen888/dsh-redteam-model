@@ -69,6 +69,8 @@ dsh plugin --profile desktop add github:FrancisChen888/dsh-redteam-model
 
 Web Profile 可把命令中的 `desktop` 改为 `web`。安装完成后重启对应的 DSH Profile，创建会话时选择所需的安全预设。十个预设及其专业工作流继续保留，所需组件随根包加载，不必逐个安装。
 
+本包 `1.3.0` 起声明 `engines.dsh = ">=0.3.0-rc.1 <0.4.0"`，面向 DSH `0.3.0-rc.1` 适配：根包与 17 个运行时组件都通过宿主的版本兼容门，客户端 bundle 只注入 0.3 仍存在的 `dsh-client-connection` / `dsh-client-locale` / `dsh-client-ui-settings` / `dsh-client-ui-slots`。仍停留在 `0.2.x` 的宿主请继续使用 `1.2.2`。
+
 升级会保留既有会话数据和自定义预设。已有独立安装的同名组件会继续使用，内置组件不会重复注册；如果已有组件版本过旧，健康检查会报告无法启动或缺少提供方。扫描器、模型及其他外部程序仍由各自的配置和安装方式管理。
 
 ### 升级后不重启生效（热重组）
@@ -81,7 +83,7 @@ Web Profile 可把命令中的 `desktop` 改为 `web`。安装完成后重启对
 
 `claude`、`codex` 和扫描器等外部程序需要各自安装和配置，第三方 API 也需要自行配置凭据。
 
-开发时可运行 `npm ci` 安装开发依赖，再运行 `npm run check` 执行类型检查、构建和测试。本版已在 macOS 的 DSH Desktop `0.2.2-rc.1` 隔离 Profile 中验证。可用该 Desktop 附带的 Electron 运行 `tests/desktop-bundle-integration.mjs`，脚本顶部包含命令；设置 `DSH_TEST_STANDALONE=mixed` 或 `all` 可验证已有独立组件时的升级路径。
+开发时可运行 `npm ci` 安装开发依赖，再运行 `npm run check` 执行类型检查、构建和测试。本版已在 macOS 的 DSH Desktop `0.3.0-rc.1` 隔离 Profile 中验证：17 个宿主组件全部激活、10 个预设的挂载/提示词/工作流技能检查通过、设置页「红队模型管理」正常渲染并显示健康。可用该 Desktop 附带的 Electron 运行 `tests/desktop-bundle-integration.mjs`，脚本顶部包含命令；设置 `DSH_TEST_STANDALONE=mixed` 或 `all` 可验证已有独立组件时的升级路径。
 
 ## 基础原理与架构
 

@@ -1,5 +1,7 @@
 # 九预设 dsh-redteam-model 自包含部署套件（八专业模式 + redteam 主模式）
 
+> **0.3.0 宿主说明**：DSH `0.3.0-rc.1` 起，推荐安装方式是 `dsh plugin --profile <name> add <本仓库>`，由插件管理器统一处理 bundle 激活与兼容门。本目录的一键部署脚本写于 0.2.x 布局（`profiles/node_modules` 运行时平面、`cordis:include` 逐插件行），其中的版本号已更新到 `0.3.0-rc.1`，但未随 0.3 宿主的重构逐项复验；`verify-deployment.mjs` 依赖的部分 0.2 运行时包在 0.3 中已改名或移除。迁移环境请优先使用插件管理器路径，把本套件当参考。
+
 **dsh-redteam-model/ 目录即完整交付物**：`modes/`（九预设全部资产：八专业模式 + redteam 主模式的
 persona/组合行/playbook/refs）+ `shared/`（共享技能）+ `plugins/`（十四个插件）+ `deploy/`（本工具）。
 预设发现链接指向 **modes/**——DSH 发现器只扫其直接子目录（九个干净预设），shared/plugins/deploy

@@ -18,7 +18,7 @@
 	},
 	"peerDependencies": {
 		"@deepseek-ai/dsh-tools": "*",
-		"@deepseek-ai/dsh-agent-presets": "*"
+		"@deepseek-ai/dsh-agent-preset-registry": "*"
 	},
 	"license": "MIT",
 	"author": "SeaOf0",
@@ -30,5 +30,8 @@
 		"bundle": {
 			"patch": "./cordis.patch.yml"
 		}
+	},
+	"engines": {
+		"dsh": ">=0.3.0-rc.1 <0.4.0"
 	}
 }
