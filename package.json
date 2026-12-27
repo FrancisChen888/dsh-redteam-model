@@ -1,6 +1,6 @@
 {
   "name": "@dsh-external/dsh-redteam-model",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "DSH security research presets with bundled runtime plugins and a health dashboard.",
   "type": "module",
   "main": "./lib/index.js",
@@ -15,6 +15,7 @@
     "shared",
     "plugins",
     "deploy",
+    "extras",
     "cordis.patch.yml",
     "AGENTS.security.md",
     "README.md",

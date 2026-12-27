@@ -1,0 +1,43 @@
+{
+  "dshVersion": "0.4.0-rc.1",
+  "host": {
+    "path": "dsh/node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js",
+    "sha256": "f3459ea45b7709f9f944d9341b40ac760543835362bd1284e0b57f175f851ced",
+    "replacements": [
+      [
+        "\t\t\tif (target.kind === \"git\") return {\n\t\t\t\tstatus: \"refused\",\n\t\t\t\tproblem: \"not-updatable\",\n\t\t\t\treason: `${name} is installed from Git, which lists no versions`,\n\t\t\t\tattempts: []\n\t\t\t};",
+        "\t\t\tif (target.kind === \"git\") return await listGitVersions(this, target, name, signal);"
+      ],
+      [
+        "function incompatiblePlugin(issue) {\n\treturn {\n\t\tname: issue.name,\n\t\tversion: issue.version,\n\t\truntimeVersion: issue.runtimeVersion,\n\t\trequirements: issue.requirements\n\t};\n}\n",
+        "function incompatiblePlugin(issue) {\n\treturn {\n\t\tname: issue.name,\n\t\tversion: issue.version,\n\t\truntimeVersion: issue.runtimeVersion,\n\t\trequirements: issue.requirements\n\t};\n}\n\n/**\n * Read the latest commit of a GitHub-installed bundle's default branch and its\n * package manifest. The result deliberately uses the ordinary PluginVersionList\n * shape, so the stock renderer and update dialog keep working. The registry\n * field carries `git:<full install spec>` for this Git-only result.\n */\nasync function listGitVersions(manager, target, name, signal) {\n\tconst refused = (problem, reason) => ({ status: \"refused\", problem, reason, attempts: [] });\n\tconst found = /^github\\.com\\/([^/#]+)\\/([^/#]+)#(.+)?$/.exec(target.origin);\n\tif (found === void 0) return refused(\"unknown\", `${name}: Git version checks currently support GitHub repositories only`);\n\tconst [, owner, repo, rawSubdir] = found;\n\tconst subdir = (rawSubdir ?? \"\").replace(/^\\/+|\\/+$/g, \"\");\n\tconst timeout = AbortSignal.timeout(2e4);\n\tconst combined = signal === void 0 ? timeout : AbortSignal.any([signal, timeout]);\n\ttry {\n\t\tconst remote = await execa(\"git\", [\"ls-remote\", \"--symref\", `https://github.com/${owner}/${repo}.git`, \"HEAD\"], {\n\t\t\ttimeout: 2e4,\n\t\t\tcancelSignal: combined,\n\t\t\treject: true,\n\t\t\tenv: { ...process.env, GIT_TERMINAL_PROMPT: \"0\", GIT_ASKPASS: \"\", SSH_ASKPASS: \"\" }\n\t\t});\n\t\tconst commit = /^([0-9a-f]{40})\\s+HEAD$/m.exec(remote.stdout)?.[1];\n\t\tif (commit === void 0) return refused(\"unknown\", `GitHub did not report a default-branch commit for ${owner}/${repo}`);\n\t\tconst manifestPath = `${subdir === \"\" ? \"\" : `${subdir}/`}package.json`;\n\t\tconst rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${commit}/${manifestPath.split(\"/\").map(encodeURIComponent).join(\"/\")}`;\n\t\tconst response = await fetch(rawUrl, { signal: combined, headers: { accept: \"application/json\" } });\n\t\tif (!response.ok) return refused(response.status === 404 ? \"not-found\" : \"network\", `GitHub package manifest answered HTTP ${String(response.status)}`);\n\t\tconst manifest = await response.json();\n\t\tif (typeof manifest?.version !== \"string\" || semver.valid(manifest.version) === null) return refused(\"unknown\", \"The Git package manifest declares no valid semantic version\");\n\t\tconst facts = {\n\t\t\tname: typeof manifest.name === \"string\" ? manifest.name : name,\n\t\t\tversion: manifest.version,\n\t\t\t...Object.hasOwn(manifest, \"engines\") ? { engines: manifest.engines } : {},\n\t\t\t...Object.hasOwn(manifest, \"peerDependencies\") ? { peerDependencies: manifest.peerDependencies } : {}\n\t\t};\n\t\tlet compatibility;\n\t\ttry {\n\t\t\tcompatibility = evaluatePluginCompatibility(facts, readProfileVersionExemptions(manager.profile.dir));\n\t\t} catch (error) {\n\t\t\treturn refused(\"unknown\", messageOf(error));\n\t\t}\n\t\tconst bundle = manifest.dsh !== null && typeof manifest.dsh === \"object\" && manifest.dsh.bundle !== null && typeof manifest.dsh.bundle === \"object\";\n\t\tconst spec = `github:${owner}/${repo}#${commit}${subdir === \"\" ? \"\" : `&path:${subdir}`}`;\n\t\tconst newer = semver.gt(manifest.version, target.installed);\n\t\treturn {\n\t\t\tstatus: \"listed\",\n\t\t\tinstalled: target.installed,\n\t\t\tregistry: `git:${spec}`,\n\t\t\tattempts: [],\n\t\t\tversions: newer ? [{\n\t\t\t\tversion: manifest.version,\n\t\t\t\ttags: [],\n\t\t\t\tprerelease: semver.prerelease(manifest.version) !== null,\n\t\t\t\tbundle,\n\t\t\t\t...compatibility === void 0 || compatibility.exempted ? {} : { incompatible: incompatiblePlugin(compatibility) }\n\t\t\t}] : [],\n\t\t\tomitted: 0\n\t\t};\n\t} catch (error) {\n\t\treturn refused(signal?.aborted ? \"unknown\" : \"network\", messageOf(error));\n\t}\n}\n"
+      ]
+    ]
+  },
+  "client": {
+    "path": "dsh/node_modules/@deepseek-ai/dsh-client-ui-plugin-manager/lib/client.js",
+    "sha256": "b505c2864dfcbe90a6d6f852df27cc9da09acc08653b25d7be7bcbd6ab7f25f5",
+    "replacements": [
+      [
+        "const listsVersions=pkg.update===`registry`;",
+        "const listsVersions=pkg.update===`registry`||pkg.update===`git`;"
+      ],
+      [
+        "function registryName(registry,t){return registryText(registry,t,null).name}",
+        "function registryName(registry,t){if(typeof registry===`string`&&registry.startsWith(`git:`))return registry.slice(4).replace(/^github:/,`github.com/`).replace(/#.*$/s,``);return registryText(registry,t,null).name}"
+      ],
+      [
+        "(0,react_jsx_runtime.jsxs)(`dl`,{className:PluginManagerPage_module_css_default.versionFact,children:[(0,react_jsx_runtime.jsx)(`dt`,{children:t(`versionsRegistry`)}),",
+        "(0,react_jsx_runtime.jsxs)(`dl`,{className:PluginManagerPage_module_css_default.versionFact,children:[(0,react_jsx_runtime.jsx)(`dt`,{children:typeof list.registry===`string`&&list.registry.startsWith(`git:`)?t(`sourceSpec`):t(`versionsRegistry`)}),"
+      ],
+      [
+        "openUpdate:(packageName,version)=>{const state=this.getSnapshot();const check=state.versions[packageName];if(state.update?.phase===`running`||check?.phase!==`done`||check.list.status!==`listed`)return;this.openUpdateDialog(packageName,check.list.installed,version,{kind:`registry`,registry:check.list.registry})},",
+        "openUpdate:(packageName,version)=>{const state=this.getSnapshot();const pkg=state.packages.find(item=>item.name===packageName);const check=state.versions[packageName];if(state.update?.phase===`running`||check?.phase!==`done`||check.list.status!==`listed`)return;if(pkg?.update===`git`&&typeof check.list.registry===`string`&&check.list.registry.startsWith(`git:`)){this.openUpdateDialog(packageName,check.list.installed,version,{kind:`git`,spec:check.list.registry.slice(4)});return}this.openUpdateDialog(packageName,check.list.installed,version,{kind:`registry`,registry:check.list.registry})},"
+      ],
+      [
+        "const registry=this.getSnapshot().packages.filter(item=>item.update===`registry`);for(const[index,pkg]of registry.entries())",
+        "const registry=this.getSnapshot().packages.filter(item=>item.update===`registry`||item.update===`git`);for(const[index,pkg]of registry.entries())"
+      ]
+    ]
+  }
+}
