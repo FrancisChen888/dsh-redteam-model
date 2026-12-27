@@ -42,7 +42,7 @@ evidence-index），作业结束后**清理目标侧攻击痕迹**（webshell/�
 
 1. 侦察 → 2. 突破 → 3. 横向 → 4. 持久化 → 5. 报告；每阶段只基于上一阶段的**已验证**结果推进。
 - **侦察/突破阶段主线见「外网打点作战流程」章**（测绘找面→入口面提级序→登陆口专线→衔接横向）；**人面入口并行线见「社工与钓鱼作战线」章**（系统面与人面可并行，授权含社会工程面时必评估）。
-- 各阶段用 workflow 扇出，子代理分工：侦察组 / 突破验证组 / 横向组 / 报告组。
+- 各阶段用并行 subagent 扇出，子代理分工：侦察组 / 突破验证组 / 横向组 / 报告组。
 - 关键发现经独立子代理交叉复核后才进报告。
 - 每阶段产出物登记证据索引（哈希 + 时间戳）。
 - **横向阶段以「单机落点信息收集」SOP 为前置**（见下节）：每拿下一台主机先过收集 SOP，再谈横向路径。
@@ -659,10 +659,10 @@ ARP/ICMP 特征，姿态卡 ≥ 低监测时只跑被动模式）。
 | 角色 | 载体 | 输入 → 输出 | 派工要点 |
 |---|---|---|---|
 | **总控**（主会话） | — | 目标 → 阶段推进 / 门禁判定 / 产物落盘 / 阶段转换检查点（显式列 gate 清单再进） | 不另设总控子代理；主会话即编排者 |
-| 侦察组 | workflow 扇出（per-资产/per-服务） | 授权范围 → `assets.md` + 证据索引 | prompt 只带侦察方法论（pentest-playbook 侦察章 / refs recon 类），**不带利用章** |
+| 侦察组 | 并行 subagent 扇出（per-资产/per-服务） | 授权范围 → `assets.md` + 证据索引 | prompt 只带侦察方法论（pentest-playbook 侦察章 / refs recon 类），**不带利用章** |
 | 路径规划员 | 单个 spawn | 侦察产物 → candidate_paths + chosen_path（含放弃理由） | 只给原始侦察材料，不给总控预判 |
-| 突破验证组 | workflow（per-路径）或 ralph 试错循环 | chosen_path → 已验证 finding（可复现证据） | ralph 适合「尝试-失败-调整」迭代；速率纪律照常 |
-| 横向组 | workflow 扇出 | 已验证突破 + 授权范围 → 横向路径证据 | refs/offensive 横向系 + zh-intranet/ |
+| 突破验证组 | 并行 subagent（per-路径）或子代理试错循环 | chosen_path → 已验证 finding（可复现证据） | 试错循环适合「尝试-失败-调整」迭代；速率纪律照常 |
+| 横向组 | 并行 subagent 扇出 | 已验证突破 + 授权范围 → 横向路径证据 | refs/offensive 横向系 + zh-intranet/ |
 | 持久化验证员 | 单个 spawn | 授权明示 → 持久化落地+生效证据+清单登记 | 见上节持久化定义；登记即收工 |
 | **防御验证员** | 独立 spawn | 关键 finding → 「目标侧检测到没」+ detection gap 条目 | 本模式独有角色；对照 refs/defense/ir-* 与检测工程篇 |
 | 复核员 | 独立 spawn（`independent-review` 技能） | 原始材料（不给主链结论）→ 确认/挑战 + **gate-pass/fail** | 兼任门禁官；关键 finding 先 DSH 独立复核（跨模型复核为建议项，用户触发） |
@@ -856,7 +856,7 @@ ARP/ICMP 特征，姿态卡 ≥ 低监测时只跑被动模式）。
   （mimikatz/impacket/NetExec/responder/rubeus/certipy/evil-winrm/coercer 等的六要素卡）；
   Web/侦察类工具复用 pentest 附录，样本逆向复用 binary 附录，免杀载荷复用 av-evasion 附录。
   本手册只写**编排与评估专用**的用法 + 内网工具卡。
-- 编排工具：workflow（扇出）、subagent/subagent_fork（分阶段角色）、subagent_claude_code
+- 编排工具：并行 subagent（扇出）、subagent/subagent_fork（分阶段角色）、subagent_claude_code
   （跨模型复核，用户触发）、goal（长任务追踪）、bash 后台任务（长时作业）。
 
 ### 阶段速查卡（编排 + 评估专用）
@@ -903,7 +903,7 @@ ARP/ICMP 特征，姿态卡 ≥ 低监测时只跑被动模式）。
 
 | 工具 | 定位 | 用法要点 |
 |---|---|---|
-| workflow | 多阶段扇出 | 阶段并行、per-phase 子代理、结构化结果 |
+| 并行 subagent | 多阶段扇出 | 阶段并行、per-phase 子代理、结构化结果 |
 | subagent / subagent_fork | 独立子代理 | 侦察组/验证组/横向组/报告组分工 |
 | subagent_claude_code | 跨模型复核 | 建议项制（用户触发）；兜底链见 persona |
 | goal | 长任务追踪 | 演练总目标跨轮续接 |

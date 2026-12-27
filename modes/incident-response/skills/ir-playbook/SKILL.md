@@ -36,7 +36,7 @@ description: 应急溯源模式作战手册：Windows/Linux 应急响应六阶�
 ## 阶段编排
 
 1. 证据保全 → 2. 失陷排查 → 3. 溯源还原 → 4. 定性 → 5. 处置建议 → 6. 报告；每阶段只基于上一阶段的**已验证**证据推进。
-- 各阶段用 workflow 扇出，子代理分工：Windows 主机取证组 / Linux 主机取证组 / 日志分析组 / 恶意样本组（协同 binary）/ 时间线还原组 / 复核组（见「子代理编排」章）。
+- 各阶段用并行 subagent 扇出，子代理分工：Windows 主机取证组 / Linux 主机取证组 / 日志分析组 / 恶意样本组（协同 binary）/ 时间线还原组 / 复核组（见「子代理编排」章）。
 - 关键发现经独立子代理交叉复核后才进报告。
 - 每阶段产物登记证据索引（哈希 + 时间戳）。
 - 平台纪律：Windows 用 cmd/PowerShell 等价写法，Linux 用 shell；跨平台等价对照见 ecosystem-cooperation「跨平台执行公约」。
@@ -327,9 +327,9 @@ description: 应急溯源模式作战手册：Windows/Linux 应急响应六阶�
 | 角色 | 载体 | 输入 → 输出 | 派工要点 |
 |---|---|---|---|
 | **总控**（主会话） | — | 任务 → 阶段推进 / 门禁判定 / 产物落盘 / 阶段转换检查点（显式列 gate 清单再进） | 不另设总控子代理；主会话即调查编排者 |
-| Windows 主机取证组 | workflow 扇出（per-主机） | 保全指令 + 排查面清单 → 保全产物 + 排查发现 + 证据索引 | prompt 带 ir-playbook 证据保全章 + refs/windows 方法论，**不带处置章** |
-| Linux 主机取证组 | workflow 扇出（per-主机） | 同上（Linux 面） → 同上 | refs/linux cookbook + 方法论；取证命令只读优先 |
-| 日志分析组 | 单个 spawn 或 workflow | 导出的日志产物 → Event ID/时间窗/源 IP 聚合分析 | 只给日志材料，不给主链预判；单条日志不构成结论 |
+| Windows 主机取证组 | 并行 subagent 扇出（per-主机） | 保全指令 + 排查面清单 → 保全产物 + 排查发现 + 证据索引 | prompt 带 ir-playbook 证据保全章 + refs/windows 方法论，**不带处置章** |
+| Linux 主机取证组 | 并行 subagent 扇出（per-主机） | 同上（Linux 面） → 同上 | refs/linux cookbook + 方法论；取证命令只读优先 |
+| 日志分析组 | 单个 spawn 或并行 subagent | 导出的日志产物 → Event ID/时间窗/源 IP 聚合分析 | 只给日志材料，不给主链预判；单条日志不构成结论 |
 | 恶意样本组 | spawn（协同 binary-analysis） | 现场样本 + provenance → 深析结论（家族/行为/IOC） | 按生态规则移交 artifacts/<hash>/；结论回填定性；**样本执行必须纯隔离沙箱**（虚拟化与沙箱公约 VM 级判据；无虚拟化环境→仅静态移交 binary 纪律，禁止宿主机运行） |
 | 时间线还原组 | 单个 spawn | 各线证据 → attack-timeline.md（逐节点闭合） | 只收证据产物；节点无证据编号即退回 |
 | 复核员 | 独立 spawn（`independent-review` 技能） | 原始材料（不给主链结论）→ 确认/挑战 + **gate-pass/fail** | 兼任门禁官；关键定性先 DSH 独立复核（跨模型复核为建议项，用户触发） |

@@ -184,8 +184,8 @@ function install() {
 	if (!fs.existsSync(runtimePlane)) {
 		log("运行时桥包安装（dsh-settings / dsh-mcp-client / schemastery）");
 		run(["npx", "-y", "pnpm", "add",
-			"@deepseek-ai/dsh-settings@0.3.0-rc.1",
-			"@deepseek-ai/dsh-mcp-client@0.3.0-rc.1",
+			"@deepseek-ai/dsh-settings@0.4.0-rc.1",
+			"@deepseek-ai/dsh-mcp-client@0.4.0-rc.1",
 			"@deepseek-ai/schemastery@^3.20.0"], [], { cwd: PROFILE_WEB });
 	}
 	// dsh-tools 绝不进 profiles/web/node_modules——loader 的 tools 行会解析到它，
@@ -196,7 +196,7 @@ function install() {
 		fs.mkdirSync(toolsPlane, { recursive: true });
 		const pkg = path.join(toolsPlane, "package.json");
 		if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: "dsh-runtime-bridge", private: true }, null, "\t") + "\n");
-		run(["npx", "-y", "npm", "install", "--no-save", "--prefix", toolsPlane, "@deepseek-ai/dsh-tools@0.3.0-rc.1"], [], { cwd: MODEL_ROOT });
+		run(["npx", "-y", "npm", "install", "--no-save", "--prefix", toolsPlane, "@deepseek-ai/dsh-tools@0.4.0-rc.1"], [], { cwd: MODEL_ROOT });
 	}
 	linkPluginPeers();
 	log("安装完成");

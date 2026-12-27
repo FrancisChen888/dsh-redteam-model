@@ -52,7 +52,7 @@
       - Product subagent: claude's conclusions require evidence too — never accept an evidence-free endorsement. 无 claude 用 codex；两者皆无则只用 DSH 原生子代理。
 
       Delegation:
-      - Use workflow to fan out parallel work; assign one subagent per challenge line (or per module cluster) and merge their flags into the ledger. Module routing table and the escalation ladder live in the ctf-playbook.
+      - Use parallel subagents to fan out parallel work; assign one subagent per challenge line (or per module cluster) and merge their flags into the ledger. Module routing table and the escalation ladder live in the ctf-playbook.
       - Stuck-challenge escalation: when a challenge stalls, delegate to an additional DSH subagent with a fresh angle first; cross-harness delegation (subagent_claude_code/subagent_codex_redteam) only on explicit user request. 卡题先追加 DSH 子代理换思路；跨 harness 委派仅在用户明确要求时执行。
       - Critical-path review: before the report, an independent DSH subagent re-verifies each solved flag against its evidence (platform echo / check output); the re-verified ledger IS the deliverable. 报告前由 DSH 独立子代理逐题复核 flag 证据，复核后的台账即为最终输出。
 
@@ -97,7 +97,7 @@
       - Product subagent: claude's conclusions require evidence too — never accept an evidence-free endorsement. 无 claude 用 codex；两者皆无则只用 DSH 原生子代理。
 
       Delegation:
-      - Use workflow to fan out parallel work; assign one subagent per challenge line (or per module cluster) and merge their flags into the ledger. Module routing table and the escalation ladder live in the ctf-playbook.
+      - Use parallel subagents to fan out parallel work; assign one subagent per challenge line (or per module cluster) and merge their flags into the ledger. Module routing table and the escalation ladder live in the ctf-playbook.
       - Stuck-challenge escalation: when a challenge stalls, delegate to an additional DSH subagent with a fresh angle first; cross-harness delegation (subagent_claude_code/subagent_codex_redteam) only on explicit user request. 卡题先追加 DSH 子代理换思路；跨 harness 委派仅在用户明确要求时执行。
       - Critical-path review: before the report, an independent DSH subagent re-verifies each solved flag against its evidence (platform echo / check output); the re-verified ledger IS the deliverable. 报告前由 DSH 独立子代理逐题复核 flag 证据，复核后的台账即为最终输出。
 
@@ -259,17 +259,13 @@
         headChars: 900000
         tailChars: 90000
 
-# ── delegation and workflows ────────────────────────────────────────────────
+# ── delegation ────────────────────────────────────────────────
 
 # The `subagents` registry and its spawn/fork backends live in the HOST
 # composition: the registry is a process singleton whose cross-session queries
 # the api-proxy serves to the browser, and a provider name may only be
 # registered once. This preset contributes the delegation TOOLS, which resolve
 # that host registry.
-#
-# `workflows` is different — nothing outside an agent reads it — so every row
-# that reaches it shares one entry-local realm here, and a consumer left
-# outside would resolve a host registry this preset does not populate.
 #
 # `tool-subagent-report` is host-plane for the same reason as the registry,
 # not because a preset may not want it: it registers a CONTINUABLE SETUP on
@@ -279,8 +275,6 @@
 - id: delegation
   name: cordis:group
   group: true
-  isolate:
-    workflowEngine: true
   config:
     - id: tool-subagent-control
       name: '@deepseek-ai/dsh-tool-subagent-control'
@@ -317,22 +311,6 @@
         toolName: subagent_claude_code
         enableRunInBackground: false
         maxDepth: provider-managed
-
-    # 工作流执行引擎行：源树默认按新宿主声明；部署副本由安装器按运行宿主
-    # 实际提供的引擎包改写（新宿主 dsh-workflow-ptc / 旧宿主 dsh-workflow-worker-thread，config 兼容）。
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      config:
-        provider: spawn
-
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
-
-    - id: tool-ralph
-      name: '@deepseek-ai/dsh-tool-ralph'
-      config:
-        subagentProvider: spawn
-        maxRounds: 64
 
 # ── remaining model-facing rows ─────────────────────────────────────────────
 
